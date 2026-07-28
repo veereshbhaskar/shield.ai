@@ -1,22 +1,33 @@
 from flask import Flask, request, jsonify, send_from_directory
 import os
+import sys
 import requests
 from bs4 import BeautifulSoup
 import whois
 import socket
 from urllib.parse import urlparse
+
+PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
+if PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, PROJECT_ROOT)
+
 from ml_model import predict_url
 from nlp_analysis import get_bert_analysis, generate_gpt_briefing
 
 app = Flask(__name__)
 
 # Configuration
-PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
 TEMPLATE_FOLDER = os.path.join(PROJECT_ROOT, 'index.html')
+
 
 @app.route('/')
 def home():
     return send_from_directory(TEMPLATE_FOLDER, 'm.html')
+
+
+@app.route('/health')
+def health():
+    return jsonify({"status": "ok"})
 
 @app.route('/<path:filename>')
 def serve_static(filename):
@@ -172,4 +183,4 @@ def analyze_url():
         return jsonify({"error": str(e)}), 500
 
 if __name__ == '__main__':
-    app.run(debug=False, port=5000)
+    app.run(host='0.0.0.0', debug=False, port=int(os.getenv('PORT', 5000)))

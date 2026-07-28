@@ -55,7 +55,7 @@ def generate_mock_data():
         
     return pd.DataFrame(df_rows)
 
-MODEL_PATH = 'url_trust_model.pkl'
+MODEL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'url_trust_model.pkl')
 
 def train_model():
     print("Generating training data...")
